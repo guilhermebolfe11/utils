@@ -15,9 +15,6 @@ export default function DateTime() {
             />
             <div className="col-span-12 space-y-6 xl:col-span-6">
                 <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 md:p-6">
-                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                        Current Date & Time
-                    </span>
                     <DateTimeGenerator date={date}/>
                 </div>
             </div>

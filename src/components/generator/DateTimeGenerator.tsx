@@ -43,6 +43,9 @@ const DateTimeGenerator: React.FC<{ date: Date }> = ({ date }) => {
 
     return (
         <div>
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                {t("dateTime.current")}
+            </span>
             {formats.map((f) => (
                 <CopyText key={f.key} value={formatDate(f.key)} label={t(f.label)} />
             ))}

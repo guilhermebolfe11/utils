@@ -3,13 +3,18 @@
 import dynamic from "next/dynamic";
 import React, {useRef} from "react";
 import { useTheme } from "@/context/ThemeContext";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
+function EditorLoading() {
+    const t = useTranslate();
+    return <div className="flex items-center justify-center h-[70vh]">{t("editor.loading")}</div>;
+}
 
 const MonacoEditor = dynamic(
     () => import("@monaco-editor/react").then(mod => ({ default: mod.DiffEditor })),
     {
         ssr: false,
-        loading: () => <div className="flex items-center justify-center h-[70vh]">Carregando editor...</div>
+        loading: EditorLoading
     }
 );
 

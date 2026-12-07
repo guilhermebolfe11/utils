@@ -24,7 +24,7 @@ export default function ToolPageHeader({ title, description }: ToolPageHeaderPro
 
     return (
         <div className="col-span-12 space-y-6 xl:col-span-7">
-            <nav aria-label="Breadcrumb" className="text-sm text-gray-500 dark:text-gray-400">
+            <nav aria-label={t("nav.breadcrumb")} className="text-sm text-gray-500 dark:text-gray-400">
                 <ol className="flex items-center gap-1.5" itemScope itemType="https://schema.org/BreadcrumbList">
                     <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
                         <Link href={localizedPath(locale, "/")} itemProp="item" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">

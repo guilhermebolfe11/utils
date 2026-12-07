@@ -14,6 +14,7 @@ export const messages = {
         "category.toolsPlural": "tools",
         "category.explore": "Explore",
         "nav.home": "Home",
+        "nav.breadcrumb": "Breadcrumb",
         "nav.menu": "Menu",
         "nav.sidebar": "Toggle sidebar",
         "nav.mobileMenu": "Open menu",
@@ -125,6 +126,8 @@ export const messages = {
         "dateTime.timestamp": "Timestamp",
         "dateTime.time": "Time",
         "dateTime.timeZoneOffset": "Time zone offset",
+        "dateTime.current": "Current date and time",
+        "editor.loading": "Loading editor...",
     },
     "pt-br": {
         "category.formatter": "Formatadores",
@@ -139,6 +142,7 @@ export const messages = {
         "category.toolsPlural": "ferramentas",
         "category.explore": "Explorar",
         "nav.home": "Início",
+        "nav.breadcrumb": "Navegação estrutural",
         "nav.menu": "Menu",
         "nav.sidebar": "Abrir ou fechar a navegação",
         "nav.mobileMenu": "Abrir menu",
@@ -250,8 +254,18 @@ export const messages = {
         "dateTime.timestamp": "Carimbo de data/hora",
         "dateTime.time": "Hora",
         "dateTime.timeZoneOffset": "Fuso horário",
+        "dateTime.current": "Data e hora atuais",
+        "editor.loading": "Carregando editor...",
     },
 } satisfies Record<Locale, Record<string, string>>;
+
+type TranslationKeysMatch = Exclude<keyof typeof messages.en, keyof typeof messages["pt-br"]> extends never
+    ? Exclude<keyof typeof messages["pt-br"], keyof typeof messages.en> extends never
+        ? true
+        : false
+    : false;
+type Assert<T extends true> = T;
+export type TranslationsAreComplete = Assert<TranslationKeysMatch>;
 
 export type MessageKey = keyof typeof messages.en;
 

@@ -1,5 +1,7 @@
 import {IoStar} from "react-icons/io5";
 import type { ToolDefinition } from "@/data/toolCatalog";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { categoryLabel } from "@/i18n/messages";
 
 interface ToolButtonProps {
     tool: ToolDefinition;
@@ -11,6 +13,7 @@ interface ToolButtonProps {
 
 export default function ToolButton({ tool, index, isSelected, isFavorite, onSelect }: ToolButtonProps) {
     const Icon = tool.icon;
+    const locale = useLocale();
 
     return (
         <button
@@ -32,7 +35,7 @@ export default function ToolButton({ tool, index, isSelected, isFavorite, onSele
                     )}
                 </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {tool.category}
+                    {categoryLabel(locale, tool.category)}
                 </div>
             </div>
             {isSelected && (

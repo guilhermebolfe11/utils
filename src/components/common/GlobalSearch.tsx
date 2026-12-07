@@ -7,6 +7,7 @@ import {useFavorites} from "@/hooks/useFavorites";
 import ToolButton from "@/components/common/ToolButton";
 import { allTools, localizeTool } from "@/data/toolCatalog";
 import { useLocale, useTranslate } from "@/i18n/LocaleProvider";
+import { categoryLabel } from "@/i18n/messages";
 import { localizedPath } from "@/i18n/routing";
 
 interface GlobalSearchProps {
@@ -41,7 +42,7 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                 return localizedTool.name.toLowerCase().includes(searchQuery) ||
                     tool.name.toLowerCase().includes(searchQuery) ||
                     tool.keywords.some(k => k.toLowerCase().includes(searchQuery)) ||
-                    localizedTool.category.toLowerCase().includes(searchQuery);
+                    categoryLabel(locale, tool.category).toLowerCase().includes(searchQuery);
             })
             .map((tool) => localizeTool(locale, tool));
     }, [query, favorites, isLoaded, locale]);

@@ -231,18 +231,10 @@ export const toolCategories: ToolCategory[] = [
 
 export const allTools = toolCategories.flatMap((category) => category.tools);
 
-const toolCategoryLabels: Record<string, Record<Locale, string>> = {
-    formatter: { en: "Formatters", "pt-br": "Formatadores" },
-    generator: { en: "Generators", "pt-br": "Geradores" },
-    parser: { en: "Parsers", "pt-br": "Conversores" },
-    tools: { en: "Tools", "pt-br": "Ferramentas" },
-};
-
 export function localizeTool(locale: Locale, tool: ToolDefinition): ToolDefinition {
     return {
         ...tool,
         name: locale === "pt-br" ? tool.namePtBr : tool.name,
         description: locale === "pt-br" ? tool.descriptionPtBr : tool.description,
-        category: toolCategoryLabels[tool.category][locale],
     };
 }
