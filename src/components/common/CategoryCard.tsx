@@ -1,5 +1,7 @@
 import Link from "next/link";
 import React from "react";
+import { useLocale, useTranslate } from "@/i18n/LocaleProvider";
+import { localizedPath } from "@/i18n/routing";
 
 interface CategoryCardProps {
     title: string;
@@ -36,10 +38,12 @@ const colorClasses: Record<string, { bg: string; border: string; text: string }>
 export default function CategoryCard({ title, description, icon, color, tools, count }: CategoryCardProps) {
     const colors = colorClasses[color] || colorClasses.blue;
     const firstTool = tools[0];
+    const locale = useLocale();
+    const t = useTranslate();
 
     return (
         <Link
-            href={firstTool?.path || "/"}
+            href={localizedPath(locale, firstTool?.path || "/")}
             className={`group rounded-xl border ${colors.border} ${colors.bg} p-6 hover:shadow-lg transition-all`}
         >
             <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${colors.text} mb-4`}>
@@ -53,10 +57,10 @@ export default function CategoryCard({ title, description, icon, color, tools, c
             </p>
             <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                    {count} {count === 1 ? "tool" : "tools"}
+                    {count} {count === 1 ? t("category.tool") : t("category.toolsPlural")}
                 </span>
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400 group-hover:underline">
-                    Explore →
+                    {t("category.explore")} →
                 </span>
             </div>
         </Link>

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { unlocalizedPath } from "@/i18n/routing";
 
 export function useFavorites() {
     const [favorites, setFavorites] = useState<string[]>([]);
@@ -13,7 +14,11 @@ export function useFavorites() {
             const stored = localStorage.getItem("favorites");
             if (stored) {
                 const parsed = JSON.parse(stored);
-                setFavorites(Array.isArray(parsed) ? parsed : []);
+                setFavorites(
+                    Array.isArray(parsed)
+                        ? parsed.filter((path): path is string => typeof path === "string").map(unlocalizedPath)
+                        : []
+                );
             }
         } catch (e) {
             console.error("Error loading favorites:", e);
@@ -24,10 +29,11 @@ export function useFavorites() {
     }, []);
 
     const toggleFavorite = useCallback((path: string) => {
+        const canonicalPath = unlocalizedPath(path);
         setFavorites(prev => {
-            const updated = prev.includes(path)
-                ? prev.filter(f => f !== path)
-                : [...prev, path];
+            const updated = prev.includes(canonicalPath)
+                ? prev.filter(f => f !== canonicalPath)
+                : [...prev, canonicalPath];
 
             try {
                 localStorage.setItem("favorites", JSON.stringify(updated));
@@ -40,7 +46,7 @@ export function useFavorites() {
     }, []);
 
     const isFavorite = useCallback((path: string) => {
-        return favorites.includes(path);
+        return favorites.includes(unlocalizedPath(path));
     }, [favorites]);
 
     const clearFavorites = useCallback(() => {

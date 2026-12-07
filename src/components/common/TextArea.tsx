@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 interface TextareaProps {
     placeholder?: string; // Placeholder text
@@ -12,7 +15,7 @@ interface TextareaProps {
 }
 
 const TextArea: React.FC<TextareaProps> = ({
-                                               placeholder = "Enter your message", // Default placeholder
+                                               placeholder,
                                                rows = 3, // Default number of rows
                                                value = "", // Default value
                                                onChange, // Callback for changes
@@ -21,6 +24,7 @@ const TextArea: React.FC<TextareaProps> = ({
                                                error = false, // Error state
                                                hint = "", // Default hint text
                                            }) => {
+    const t = useTranslate();
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (onChange) {
             onChange(e.target.value);
@@ -40,7 +44,7 @@ const TextArea: React.FC<TextareaProps> = ({
     return (
         <div className="relative">
       <textarea
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("common.enterMessage")}
           rows={rows}
           value={value}
           onChange={handleChange}

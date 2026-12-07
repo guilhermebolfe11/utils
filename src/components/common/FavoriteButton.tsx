@@ -4,10 +4,12 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { IoStarOutline, IoStar } from "react-icons/io5";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 export default function FavoriteButton() {
     const pathname = usePathname();
     const { isFavorite, toggleFavorite, isLoaded } = useFavorites();
+    const t = useTranslate();
     const [isAnimating, setIsAnimating] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -42,17 +44,17 @@ export default function FavoriteButton() {
                     ? "bg-warning-50 text-warning-600 hover:bg-warning-100 dark:bg-warning-900/20 dark:text-warning-400 dark:hover:bg-warning-900/30"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             } ${isAnimating ? "scale-95" : "scale-100"}`}
-            aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
+            aria-label={favorited ? t("favorite.remove") : t("favorite.add")}
         >
             {favorited ? (
                 <>
                     <IoStar className={`h-5 w-5 ${isAnimating ? "animate-bounce" : ""}`} />
-                    <span className="hidden sm:inline">Started</span>
+                    <span className="hidden sm:inline">{t("favorite.saved")}</span>
                 </>
             ) : (
                 <>
                     <IoStarOutline className="h-5 w-5" />
-                    <span className="hidden sm:inline">Star</span>
+                    <span className="hidden sm:inline">{t("favorite.save")}</span>
                 </>
             )}
         </button>

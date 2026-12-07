@@ -3,31 +3,33 @@
 import React, {useState} from "react";
 import { faker } from '@faker-js/faker'
 import CopyText from "@/components/common/CopyText";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 const options = [
     {
         key: "firstName",
-        label: "First name",
+        label: "generator.firstName",
         generate: () => faker.person.firstName(),
     },
     {
         key: "lastName",
-        label: "Last name",
+        label: "generator.lastName",
         generate: () => faker.person.lastName(),
     },
     {
         key: "fullName",
-        label: "Full name",
+        label: "generator.fullName",
         generate: () => faker.person.fullName(),
     },
     {
         key: "jobTitle",
-        label: "Job Title",
+        label: "generator.jobTitle",
         generate: () => faker.person.jobTitle(),
     }
-];
+] as const;
 
 const PersonGenerator: React.FC = () => {
+    const t = useTranslate();
     const [values, setValues] = useState(() =>
         Object.fromEntries(options.map(opt => [opt.key, opt.generate()]))
     );
@@ -42,7 +44,7 @@ const PersonGenerator: React.FC = () => {
                 <CopyText
                     key={opt.key}
                     value={values[opt.key]}
-                    label={opt.label}
+                    label={t(opt.label)}
                     generateValue={() => handleGenerate(opt.key, opt.generate)}
                 />
             ))}

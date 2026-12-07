@@ -3,41 +3,43 @@
 import React, {useState} from "react";
 import { faker } from '@faker-js/faker'
 import CopyText from "@/components/common/CopyText";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 const options = [
     {
         key: "city",
-        label: "City",
+        label: "generator.city",
         generate: () => faker.location.city(),
     },
     {
         key: "country",
-        label: "Country",
+        label: "generator.country",
         generate: () => faker.location.country(),
     },
     {
         key: "continent",
-        label: "Continent",
+        label: "generator.continent",
         generate: () => faker.location.continent(),
     },
     {
         key: "street",
-        label: "Street",
+        label: "generator.street",
         generate: () => faker.location.street(),
     },
     {
         key: "streetAddress",
-        label: "Street Address",
+        label: "generator.streetAddress",
         generate: () => faker.location.streetAddress(),
     },
     {
         key: "zipCode",
-        label: "ZipCode",
+        label: "generator.zipCode",
         generate: () => faker.location.zipCode(),
     }
-];
+] as const;
 
 const AddressGenerator: React.FC = () => {
+    const t = useTranslate();
     const [values, setValues] = useState(() =>
         Object.fromEntries(options.map(opt => [opt.key, opt.generate()]))
     );
@@ -52,7 +54,7 @@ const AddressGenerator: React.FC = () => {
                 <CopyText
                     key={opt.key}
                     value={values[opt.key]}
-                    label={opt.label}
+                    label={t(opt.label)}
                     generateValue={() => handleGenerate(opt.key, opt.generate)}
                 />
             ))}

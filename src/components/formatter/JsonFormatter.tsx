@@ -4,11 +4,13 @@ import React, {useState, useRef, useEffect} from "react";
 import TextArea from "@/components/common/TextArea";
 import Label from "@/components/common/Label";
 import { IoCopyOutline } from "react-icons/io5";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 
 const JsonFormatter: React.FC = () => {
+    const t = useTranslate();
     const [value, setValue] = useState("");
-    const [copyText, setCopyText] = useState("Copy");
+    const [copyText, setCopyText] = useState(t("common.copy"));
     const [error, setError] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -31,8 +33,8 @@ const JsonFormatter: React.FC = () => {
 
     const copyValue = () => {
         navigator.clipboard.writeText(value).then(() => {
-            setCopyText("Copied!");
-            timerRef.current = setTimeout(() => setCopyText("Copy"), 2000);
+            setCopyText(t("common.copied"));
+            timerRef.current = setTimeout(() => setCopyText(t("common.copy")), 2000);
         }).catch(() => { /* clipboard access denied */ });
     };
 

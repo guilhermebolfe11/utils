@@ -1,13 +1,16 @@
 "use client";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import { useSidebar } from "@/context/SidebarContext";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {IoSearchOutline} from "react-icons/io5";
 import GlobalSearch from "@/components/common/GlobalSearch";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 const AppHeader: React.FC = () => {
     const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const t = useTranslate();
 
     const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
@@ -23,21 +26,21 @@ const AppHeader: React.FC = () => {
         setApplicationMenuOpen(!isApplicationMenuOpen);
     };
 
-    const inputRef = useRef<HTMLInputElement>(null);
-
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if ((event.metaKey || event.ctrlKey) && event.key === "k") {
                 event.preventDefault();
-                inputRef.current?.focus();
                 setIsSearchOpen(true);
             }
         };
+        const handleOpenSearch = () => setIsSearchOpen(true);
 
         document.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("open-tool-search", handleOpenSearch);
 
         return () => {
             document.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("open-tool-search", handleOpenSearch);
         };
     }, []);
 
@@ -51,7 +54,7 @@ const AppHeader: React.FC = () => {
                                 isMobileOpen ? "bg-gray-100 dark:bg-white/3" : ""
                             }`}
                             onClick={handleToggle}
-                            aria-label="Toggle Sidebar"
+                            aria-label={t("nav.sidebar")}
                         >
                             {isMobileOpen ? (
                                 <svg
@@ -88,7 +91,11 @@ const AppHeader: React.FC = () => {
                         </button>
 
                         <button
+                            type="button"
                             onClick={toggleApplicationMenu}
+                            aria-label={t("nav.mobileMenu")}
+                            aria-expanded={isApplicationMenuOpen}
+                            aria-controls="mobile-application-menu"
                             className="flex items-center justify-center w-10 h-10 text-gray-700 rounded-lg z-99999 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 xl:hidden"
                         >
                             <svg
@@ -108,18 +115,32 @@ const AppHeader: React.FC = () => {
                         </button>
 
                         {!isMobileOpen && <button
+                            type="button"
                             onClick={() => setIsSearchOpen(true)}
+                            aria-label={t("nav.search")}
+                            aria-keyshortcuts="Control+K Meta+K"
                             className="hidden xl:flex items-center gap-3 px-4 py-2 text-sm text-gray-500 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-600 min-w-[300px]"
                         >
                             <IoSearchOutline className="h-5 w-5" />
-                            <span className="flex-1 text-left">Search tools...</span>
+                            <span className="flex-1 text-left">{t("search.placeholder")}</span>
                             <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 text-xs bg-gray-100 border border-gray-200 rounded dark:bg-gray-700 dark:border-gray-600">
-                                <span>⌘</span>
+                                <span>Ctrl/⌘</span>
                                 <span>K</span>
                             </kbd>
                         </button>}
+                        <button
+                            type="button"
+                            onClick={() => setIsSearchOpen(true)}
+                            aria-label={t("nav.search")}
+                            aria-keyshortcuts="Control+K Meta+K"
+                            className="flex xl:hidden items-center justify-center w-10 h-10 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                        >
+                            <IoSearchOutline className="h-5 w-5" />
+                        </button>
+                        <LanguageSwitcher />
                     </div>
                     <div
+                        id="mobile-application-menu"
                         className={`${
                             isApplicationMenuOpen ? "flex" : "hidden"
                         } items-center justify-between w-full gap-4 px-5 py-4 xl:flex shadow-theme-md xl:justify-end xl:px-0 xl:shadow-none`}

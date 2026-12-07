@@ -1,18 +1,22 @@
+"use client";
+
 import React from "react";
 import CopyText from "@/components/common/CopyText";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 const formats = [
-    { key: "ISO", label: "ISO Format" },
-    { key: "Locale", label: "Locale Format" },
-    { key: "UTC", label: "UTC Format" },
-    { key: "DateOnly", label: "Date Only" },
-    { key: "TimeOnly", label: "Time Only" },
-    { key: "Timestamp", label: "Timestamp" },
-    { key: "Time", label: "Time" },
-    { key: "TimeZoneOffset", label: "Time Zone Offset" },
-];
+    { key: "ISO", label: "dateTime.iso" },
+    { key: "Locale", label: "dateTime.locale" },
+    { key: "UTC", label: "dateTime.utc" },
+    { key: "DateOnly", label: "dateTime.dateOnly" },
+    { key: "TimeOnly", label: "dateTime.timeOnly" },
+    { key: "Timestamp", label: "dateTime.timestamp" },
+    { key: "Time", label: "dateTime.time" },
+    { key: "TimeZoneOffset", label: "dateTime.timeZoneOffset" },
+] as const;
 
 const DateTimeGenerator: React.FC<{ date: Date }> = ({ date }) => {
+    const t = useTranslate();
 
     const formatDate = (type: string) => {
         switch (type) {
@@ -40,7 +44,7 @@ const DateTimeGenerator: React.FC<{ date: Date }> = ({ date }) => {
     return (
         <div>
             {formats.map((f) => (
-                <CopyText key={f.key} value={formatDate(f.key)} label={f.label} />
+                <CopyText key={f.key} value={formatDate(f.key)} label={t(f.label)} />
             ))}
         </div>
     );

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
+import { allTools } from "./src/data/toolCatalog";
 
 const nextConfig: NextConfig = {
+    async redirects() {
+        return allTools.map((tool) => ({
+            source: tool.path,
+            destination: `/pt-br${tool.path}`,
+            permanent: true,
+        }));
+    },
     async headers() {
         return [
             {

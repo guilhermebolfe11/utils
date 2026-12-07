@@ -3,142 +3,11 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { IoSearchOutline, IoCloseOutline } from "react-icons/io5";
-import { MdFormatAlignCenter } from "react-icons/md";
-import { GiPerspectiveDiceSixFacesRandom } from "react-icons/gi";
-import {BiTransfer} from "react-icons/bi";
-import {VscDiff, VscTools} from "react-icons/vsc";
 import {useFavorites} from "@/hooks/useFavorites";
 import ToolButton from "@/components/common/ToolButton";
-
-export interface Tool {
-    name: string;
-    path: string;
-    keywords: string[];
-    icon: React.ReactNode;
-    category: string;
-}
-
-const tools: Tool[] = [
-    // Formatters
-    {
-        name: "JSON Formatter",
-        path: "/formatter/json",
-        keywords: ["json", "format", "formatador", "pretty", "beautify"],
-        icon: <MdFormatAlignCenter />,
-        category: "Formatters"
-    },
-
-    // Generators
-    {
-        name: "UUID Generator",
-        path: "/generator/uuid",
-        keywords: ["uuid", "generator", "gerador", "id", "unique"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "DateTime Generator",
-        path: "/generator/date-time",
-        keywords: ["datetime", "date", "time", "data", "hora", "timestamp"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "Lorem Generator",
-        path: "/generator/lorem",
-        keywords: ["lorem", "ipsum", "text", "placeholder"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "Person Generator",
-        path: "/generator/person",
-        keywords: ["person", "pessoa", "name", "nome", "fake"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "Company Generator",
-        path: "/generator/company",
-        keywords: ["company", "empresa", "business", "fake"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "Address Generator",
-        path: "/generator/address",
-        keywords: ["address", "endereço", "location", "fake"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-    {
-        name: "Internet Generator",
-        path: "/generator/internet",
-        keywords: ["internet", "email", "url", "ip", "password"],
-        icon: <GiPerspectiveDiceSixFacesRandom />,
-        category: "Generators"
-    },
-
-    // Parsers
-    {
-        name: "JSON to YML",
-        path: "/parser/json-to-yml",
-        keywords: ["json", "yml", "yaml", "converter", "parse"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "YML to JSON",
-        path: "/parser/yml-to-json",
-        keywords: ["yml", "yaml", "json", "converter", "parse"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "JSON to TOON",
-        path: "/parser/json-to-toon",
-        keywords: ["json", "toon", "converter", "parse"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "TOON to JSON",
-        path: "/parser/toon-to-json",
-        keywords: ["toon", "json", "converter", "parse"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "Base64 Encoder/Decoder",
-        path: "/parser/base64",
-        keywords: ["base64", "encode", "decode", "converter", "codificar", "decodificar"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "URL Encoder/Decoder",
-        path: "/parser/url",
-        keywords: ["url", "encode", "decode", "converter", "codificar", "decodificar", "uri", "encodeURIComponent"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-    {
-        name: "Hash Generator (MD5/SHA)",
-        path: "/parser/hash",
-        keywords: ["hash", "md5", "sha", "sha1", "sha256", "sha512", "checksum", "crypto", "encryption"],
-        icon: <BiTransfer />,
-        category: "Parsers"
-    },
-
-    // Others
-    {
-        name: "Diff Viewer",
-        path: "/tools/diff",
-        keywords: ["diff", "tools", "compare", "comparison", "diferença", "comparar"],
-        icon: <VscTools />,
-        category: "Tools"
-    },
-];
+import { allTools, localizeTool } from "@/data/toolCatalog";
+import { useLocale, useTranslate } from "@/i18n/LocaleProvider";
+import { localizedPath } from "@/i18n/routing";
 
 interface GlobalSearchProps {
     isOpen: boolean;
@@ -150,63 +19,102 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
     const { favorites, isLoaded } = useFavorites();
+    const locale = useLocale();
+    const t = useTranslate();
 
     const results = useMemo(() => {
         if (!isLoaded) return [];
 
         if (!query.trim()) {
             // Separate favorites from other tools
-            const favoriteTools = tools.filter(tool => favorites.includes(tool.path));
-            const otherTools = tools.filter(tool => !favorites.includes(tool.path));
-            return [...favoriteTools, ...otherTools];
+            const favoriteTools = allTools.filter(tool => favorites.includes(tool.path));
+            const otherTools = allTools.filter(tool => !favorites.includes(tool.path));
+            return [...favoriteTools, ...otherTools].map((tool) => localizeTool(locale, tool));
         }
 
         const searchQuery = query.toLowerCase();
-        return tools.filter(tool =>
-            tool.name.toLowerCase().includes(searchQuery) ||
-            tool.keywords.some(k => k.toLowerCase().includes(searchQuery)) ||
-            tool.category.toLowerCase().includes(searchQuery)
-        );
-    }, [query, favorites, isLoaded]);
+        return allTools
+            .filter((tool) => {
+                const localizedTool = localizeTool(locale, tool);
+                return localizedTool.name.toLowerCase().includes(searchQuery) ||
+                    tool.name.toLowerCase().includes(searchQuery) ||
+                    tool.keywords.some(k => k.toLowerCase().includes(searchQuery)) ||
+                    localizedTool.category.toLowerCase().includes(searchQuery);
+            })
+            .map((tool) => localizeTool(locale, tool));
+    }, [query, favorites, isLoaded, locale]);
 
     // Resetar selectedIndex quando results mudar
     useEffect(() => {
         setSelectedIndex(0);
     }, [results]);
 
-    // Effect para controlar o modal e focus
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => inputRef.current?.focus(), 100);
-            setQuery("");
-        } else {
-            document.body.style.overflow = 'unset';
-        }
+        if (!isOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        const previousFocus = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+        document.body.style.overflow = "hidden";
+        setQuery("");
+        const focusFrame = window.requestAnimationFrame(() => inputRef.current?.focus());
 
         return () => {
-            document.body.style.overflow = 'unset';
+            window.cancelAnimationFrame(focusFrame);
+            document.body.style.overflow = previousOverflow;
+            previousFocus?.focus();
         };
     }, [isOpen]);
 
     const handleSelect = (path: string) => {
-        router.push(path);
+        router.push(localizedPath(locale, path));
         onClose();
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "ArrowDown") {
             e.preventDefault();
-            setSelectedIndex(prev => (prev + 1) % results.length);
+            if (results.length > 0) {
+                setSelectedIndex(prev => (prev + 1) % results.length);
+            }
         } else if (e.key === "ArrowUp") {
             e.preventDefault();
-            setSelectedIndex(prev => (prev - 1 + results.length) % results.length);
+            if (results.length > 0) {
+                setSelectedIndex(prev => (prev - 1 + results.length) % results.length);
+            }
         } else if (e.key === "Enter" && results.length > 0) {
             e.preventDefault();
             handleSelect(results[selectedIndex].path);
-        } else if (e.key === "Escape") {
+        }
+    };
+
+    const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === "Escape") {
             onClose();
+            return;
+        }
+
+        if (e.key !== "Tab") return;
+
+        const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusableElements?.length) {
+            e.preventDefault();
+            return;
+        }
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (e.shiftKey && document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
         }
     };
 
@@ -224,15 +132,24 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
             />
 
             {/* Modal */}
-            <div className="relative w-full max-w-2xl mx-4 mt-4 sm:mt-0 sm:mx-auto animate-in slide-in-from-top-4 duration-200">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="global-search-title"
+                onKeyDown={handleDialogKeyDown}
+                className="relative w-full max-w-2xl mx-4 mt-4 sm:mt-0 sm:mx-auto animate-in slide-in-from-top-4 duration-200"
+            >
                 <div className="rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900 max-h-[calc(100vh-2rem)] sm:max-h-[80vh] flex flex-col">
                     {/* Search Input */}
                     <div className="flex items-center gap-3 border-b border-gray-200 p-4 dark:border-gray-800 shrink-0">
+                        <h2 id="global-search-title" className="sr-only">{t("search.title")}</h2>
                         <IoSearchOutline className="h-5 w-5 shrink-0 text-gray-400" />
                         <input
                             ref={inputRef}
+                            aria-label={t("search.title")}
                             type="text"
-                            placeholder="Search tools..."
+                            placeholder={t("search.placeholder")}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={handleKeyDown}
@@ -243,7 +160,7 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                             <button
                                 onClick={() => setQuery("")}
                                 className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 shrink-0"
-                                aria-label="Clear search"
+                                aria-label={t("search.clear")}
                             >
                                 <IoCloseOutline className="h-5 w-5" />
                             </button>
@@ -251,14 +168,21 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                     </div>
 
                     {/* Results */}
+                    <p className="sr-only" role="status" aria-live="polite">
+                        {!isLoaded
+                            ? t("search.loading")
+                            : results.length === 0
+                                ? t("search.noResults")
+                                : `${results.length} ${results.length === 1 ? t("search.result") : t("search.results")}. ${t("search.selection")}: ${results[selectedIndex]?.name || ""}`}
+                    </p>
                     <div className="overflow-y-auto flex-1 custom-scrollbar">
                         {!isLoaded ? (
-                            <div className="p-8 text-center">
+                            <div className="p-8 text-center" aria-hidden="true">
                                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
                             </div>
                         ) : results.length === 0 ? (
                             <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-                                No tools found for "{query}"
+                                {t("search.noResults")}: &quot;{query}&quot;
                             </div>
                         ) : (
                             <div className="p-2">
@@ -266,7 +190,7 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                                 {!query && favoriteResults.length > 0 && (
                                     <>
                                         <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            ⭐ Favorites
+                                            ⭐ {t("search.favorites")}
                                         </div>
                                         {favoriteResults.map((tool, index) => (
                                             <ToolButton
@@ -281,7 +205,7 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
 
                                         {nonFavoriteResults.length > 0 && (
                                             <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                                🛠️ All tools
+                                                🛠️ {t("search.allTools")}
                                             </div>
                                         )}
                                     </>
@@ -305,6 +229,17 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                         )}
                     </div>
 
+                    <div className="flex justify-end border-t border-gray-200 p-2 dark:border-gray-800">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label={t("search.close")}
+                            className="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                        >
+                            {t("search.close")}
+                        </button>
+                    </div>
+
                     {/* Footer */}
                     <div className="hidden sm:block border-t border-gray-200 p-3 dark:border-gray-800 shrink-0">
                         <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
@@ -312,11 +247,11 @@ export default function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                                 <span className="flex items-center gap-1">
                                     <kbd className="rounded border border-gray-200 px-1.5 py-0.5 dark:border-gray-700">↑</kbd>
                                     <kbd className="rounded border border-gray-200 px-1.5 py-0.5 dark:border-gray-700">↓</kbd>
-                                    flow
+                                    {t("search.navigate")}
                                 </span>
                                 <span className="flex items-center gap-1">
                                     <kbd className="rounded border border-gray-200 px-1.5 py-0.5 dark:border-gray-700">↵</kbd>
-                                    select
+                                    {t("search.select")}
                                 </span>
                             </div>
                             <kbd className="rounded border border-gray-200 px-2 py-1 dark:border-gray-700">

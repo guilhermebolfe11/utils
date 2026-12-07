@@ -1,4 +1,4 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://utils.dev";
+import { SITE_URL } from "@/lib/site";
 
 interface JsonLdProps {
     type: "WebSite" | "WebApplication" | "SoftwareApplication";
@@ -14,16 +14,6 @@ export default function JsonLd({ type, name, description, url }: JsonLdProps) {
         name,
         description,
         url: url || SITE_URL,
-        ...(type === "WebSite" && {
-            potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                    "@type": "EntryPoint",
-                    urlTemplate: `${SITE_URL}/?q={search_term_string}`,
-                },
-                "query-input": "required name=search_term_string",
-            },
-        }),
         ...(type === "WebApplication" && {
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Any",

@@ -1,37 +1,33 @@
 import { MetadataRoute } from "next";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://utils.dev";
+import { allTools } from "@/data/toolCatalog";
+import { localizedPath, locales } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const tools = [
-        { path: "/formatter/json", priority: 0.9 },
-        { path: "/generator/uuid", priority: 0.9 },
-        { path: "/generator/date-time", priority: 0.8 },
-        { path: "/generator/lorem", priority: 0.8 },
-        { path: "/generator/person", priority: 0.7 },
-        { path: "/generator/company", priority: 0.7 },
-        { path: "/generator/address", priority: 0.7 },
-        { path: "/generator/internet", priority: 0.7 },
-        { path: "/parser/base64", priority: 0.9 },
-        { path: "/parser/hash", priority: 0.9 },
-        { path: "/parser/url", priority: 0.8 },
-        { path: "/parser/json-to-yml", priority: 0.8 },
-        { path: "/parser/json-to-toon", priority: 0.7 },
-        { path: "/tools/diff", priority: 0.8 },
-    ];
+    const home = {
+        "pt-BR": `${SITE_URL}${localizedPath("pt-br", "/")}`,
+        en: `${SITE_URL}${localizedPath("en", "/")}`,
+    };
 
     return [
-        {
-            url: SITE_URL,
+        ...locales.map((locale) => ({
+            url: `${SITE_URL}${localizedPath(locale, "/")}`,
+            alternates: { languages: home },
             lastModified: new Date(),
-            changeFrequency: "weekly",
+            changeFrequency: "weekly" as const,
             priority: 1,
-        },
-        ...tools.map((tool) => ({
-            url: `${SITE_URL}${tool.path}`,
+        })),
+        ...locales.flatMap((locale) => allTools.map((tool) => ({
+            url: `${SITE_URL}${localizedPath(locale, tool.path)}`,
+            alternates: {
+                languages: {
+                    "pt-BR": `${SITE_URL}${localizedPath("pt-br", tool.path)}`,
+                    en: `${SITE_URL}${localizedPath("en", tool.path)}`,
+                },
+            },
             lastModified: new Date(),
             changeFrequency: "monthly" as const,
-            priority: tool.priority,
-        })),
+            priority: tool.sitemapPriority,
+        }))),
     ];
 }

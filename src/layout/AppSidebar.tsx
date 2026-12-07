@@ -1,14 +1,14 @@
 "use client";
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import React, { useEffect, useRef, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "@/context/SidebarContext";
 import {IoChevronDown, IoEllipsisHorizontalOutline, IoHomeSharp, IoStar} from "react-icons/io5";
-import { GiPerspectiveDiceSixFacesRandom } from "react-icons/gi";
-import { MdFormatAlignCenter } from "react-icons/md";
-import { BiTransfer } from "react-icons/bi";
-import { VscTools} from "react-icons/vsc";
 import {useFavorites} from "@/hooks/useFavorites";
+import { localizeTool, toolCategories } from "@/data/toolCatalog";
+import { useLocale, useTranslate } from "@/i18n/LocaleProvider";
+import { localizedPath } from "@/i18n/routing";
+import { categoryLabel } from "@/i18n/messages";
 
 type NavItem = {
     name: string;
@@ -18,60 +18,34 @@ type NavItem = {
     subItems?: { name: string; path: string;}[];
 };
 
-const navItems: NavItem[] = [
-    {
-        icon: <IoHomeSharp />,
-        name: "Home",
-        path: "/",
-    },
-    {
-        icon: <MdFormatAlignCenter/>,
-        name: "Formatter",
-        subItems: [
-            { name: "JSON", path: "/formatter/json"},
-        ]
-    },
-    {
-        icon: <GiPerspectiveDiceSixFacesRandom/>,
-        name: "Generator",
-        subItems: [
-            { name: "UUID", path: "/generator/uuid"},
-            { name: "DateTime", path: "/generator/date-time"},
-            { name: "Lorem", path: "/generator/lorem"},
-            { name: "Person", path: "/generator/person"},
-            { name: "Company", path: "/generator/company"},
-            { name: "Address", path: "/generator/address"},
-            { name: "Internet", path: "/generator/internet"}
-        ]
-    },
-    {
-        icon: <BiTransfer/>,
-        name: "Parser",
-        subItems: [
-            { name: "JSON to YML", path: "/parser/json-to-yml"},
-            { name: "JSON to TOON", path: "/parser/json-to-toon"},
-            { name: "Base64", path: "/parser/base64"},
-            { name: "URL Encode/Decode", path: "/parser/url"},
-            { name: "Hash (MD5/SHA)", path: "/parser/hash"},
-        ]
-    },
-    {
-        icon: <VscTools/>,
-        name: "Tools",
-        subItems: [
-            { name: "Diff Checker", path: "/tools/diff"},
-        ]
-    }
-];
-
 const AppSidebar: React.FC = () => {
     const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
     const pathname = usePathname();
+    const locale = useLocale();
+    const t = useTranslate();
+    const navItems = useMemo<NavItem[]>(() => [
+        {
+            icon: <IoHomeSharp />,
+            name: t("nav.home"),
+            path: "/",
+        },
+        ...toolCategories.map((category) => {
+            const Icon = category.icon;
+            return {
+                icon: <Icon />,
+                name: categoryLabel(locale, category.id),
+                subItems: category.tools.map((tool) => {
+                    const localizedTool = localizeTool(locale, tool);
+                    return { name: localizedTool.name, path: localizedTool.path };
+                }),
+            };
+        }),
+    ], [locale, t]);
     const iconSize = (!isExpanded && !isHovered && !isMobileOpen) ? 22 : 25;
     const [openSubmenu, setOpenSubmenu] = useState<{ type: "main" | "support" | "others"; index: number } | null>(null);
     const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});
     const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
-    const isActive = useCallback((path: string) => path === pathname, [pathname]);
+    const isActive = useCallback((path: string) => localizedPath(locale, path) === pathname, [locale, pathname]);
     const { isFavorite } = useFavorites();
 
     useEffect(() => {
@@ -89,7 +63,7 @@ const AppSidebar: React.FC = () => {
             });
         });
         if (!submenuMatched) setOpenSubmenu(null);
-    }, [pathname, isActive]);
+    }, [pathname, isActive, navItems]);
 
     useEffect(() => {
         if (openSubmenu !== null) {
@@ -108,37 +82,44 @@ const AppSidebar: React.FC = () => {
         menuType: "main" | "support" | "others"
     ) => (
         <ul className="flex flex-col gap-1">
-            {navItems.map((nav, index) => (
+            {navItems.map((nav, index) => {
+                const submenuKey = `${menuType}-${index}`;
+                const isSubmenuOpen = openSubmenu?.type === menuType && openSubmenu?.index === index;
+
+                return (
                 <li key={nav.name}>
                     {nav.subItems ? (
                         <>
                             <button
+                                aria-expanded={isSubmenuOpen}
+                                aria-controls={`${submenuKey}-submenu`}
                                 onClick={() => handleSubmenuToggle(index, menuType)}
-                                className={`menu-item group  ${openSubmenu?.type === menuType && openSubmenu?.index === index ? "menu-item-active" : "menu-item-inactive"} cursor-pointer ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"}`}
+                                className={`menu-item group  ${isSubmenuOpen ? "menu-item-active" : "menu-item-inactive"} cursor-pointer ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"}`}
                             >
-                                <span className={`${openSubmenu?.type === menuType && openSubmenu?.index === index ? "menu-item-icon-active" : "menu-item-icon-inactive"}`} style={{ fontSize: iconSize }}>
+                                <span className={`${isSubmenuOpen ? "menu-item-icon-active" : "menu-item-icon-inactive"}`} style={{ fontSize: iconSize }}>
                                     {nav.icon}
                                 </span>
                                 {(isExpanded || isHovered || isMobileOpen) && (
                                     <span className={`menu-item-text`}>{nav.name}</span>
                                 )}
                                 {nav.new && (isExpanded || isHovered || isMobileOpen) && (
-                                    <span className={`ml-auto absolute right-10 ${openSubmenu?.type === menuType && openSubmenu?.index === index ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}>
+                                    <span className={`ml-auto absolute right-10 ${isSubmenuOpen ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}>
                                         new
                                     </span>
                                 )}
                                 {(isExpanded || isHovered || isMobileOpen) && (
-                                    <IoChevronDown className={`ml-auto w-5 h-5 transition-transform duration-200  ${openSubmenu?.type === menuType && openSubmenu?.index === index ? "rotate-180 text-brand-500" : ""}`} />
+                                    <IoChevronDown className={`ml-auto w-5 h-5 transition-transform duration-200  ${isSubmenuOpen ? "rotate-180 text-brand-500" : ""}`} />
                                 )}
                             </button>
                             <div
+                                id={`${submenuKey}-submenu`}
                                 ref={(el) => {
-                                    subMenuRefs.current[`${menuType}-${index}`] = el;
+                            subMenuRefs.current[submenuKey] = el;
                                 }}
                                 style={{
                                     maxHeight:
-                                        openSubmenu?.type === menuType && openSubmenu?.index === index
-                                            ? `${subMenuHeight[`${menuType}-${index}`] || 0}px`
+                                isSubmenuOpen
+                                    ? `${subMenuHeight[submenuKey] || 0}px`
                                             : "0px",
                                 }}
                                 className="overflow-hidden transition-all duration-300 ease-in-out"
@@ -147,7 +128,7 @@ const AppSidebar: React.FC = () => {
                                     {nav.subItems.map((subItem) => (
                                         <li key={subItem.name}>
                                             <Link
-                                                href={subItem.path}
+                                                href={localizedPath(locale, subItem.path)}
                                                 className={`menu-dropdown-item ${isActive(subItem.path) ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"}`}
                                             >
                                                 <span className="flex-1">{subItem.name}</span>
@@ -163,7 +144,7 @@ const AppSidebar: React.FC = () => {
                     ) : (
                         nav.path && (
                             <Link
-                                href={nav.path}
+                                href={localizedPath(locale, nav.path)}
                                 className={`menu-item group ${isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"}`}
                             >
                                 <span className={`${isActive(nav.path) ? "menu-item-icon-active" : "menu-item-icon-inactive"}`} style={{ fontSize: iconSize }}>
@@ -181,7 +162,8 @@ const AppSidebar: React.FC = () => {
                         )
                     )}
                 </li>
-            ))}
+                );
+            })}
         </ul>
     );
 
@@ -208,7 +190,7 @@ const AppSidebar: React.FC = () => {
         if (!submenuMatched) {
             setOpenSubmenu(null);
         }
-    }, [pathname, isActive]);
+    }, [pathname, isActive, navItems]);
 
     useEffect(() => {
         // Set the height of the submenu items when the submenu is opened
@@ -261,7 +243,7 @@ const AppSidebar: React.FC = () => {
             >
             </div>
             <div className="flex flex-col overflow-y-auto  duration-300 ease-linear no-scrollbar">
-                <nav className="mb-6">
+                <nav aria-label={t("nav.menu")} className="mb-6">
                     <div className="flex flex-col gap-4">
                         <div>
                             <h2
@@ -272,7 +254,7 @@ const AppSidebar: React.FC = () => {
                                 }`}
                             >
                                 {isExpanded || isHovered || isMobileOpen ? (
-                                    "Menu"
+                                    t("nav.menu")
                                 ) : (
                                     <IoEllipsisHorizontalOutline  />
                                 )}

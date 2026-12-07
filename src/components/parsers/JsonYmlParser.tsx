@@ -5,13 +5,15 @@ import TextArea from "@/components/common/TextArea";
 import Label from "@/components/common/Label";
 import yaml from "js-yaml";
 import {IoCopyOutline, IoSwapHorizontal} from "react-icons/io5";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 
 const JsonYmlParser: React.FC = () => {
+    const t = useTranslate();
     const [original, setOriginal] = useState("");
     const [parsed, setParsed] = useState("");
     const [error, setError] = useState(false);
-    const [copyText, setCopyText] = useState("Copy");
+    const [copyText, setCopyText] = useState(t("common.copy"));
     const [toJson, setToJson] = useState(true);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -55,8 +57,8 @@ const JsonYmlParser: React.FC = () => {
 
     const copyValue = () => {
         navigator.clipboard.writeText(parsed).then(() => {
-            setCopyText("Copied!");
-            timerRef.current = setTimeout(() => setCopyText("Copy"), 2000);
+            setCopyText(t("common.copied"));
+            timerRef.current = setTimeout(() => setCopyText(t("common.copy")), 2000);
         }).catch(() => { /* clipboard access denied */ });
     };
 
@@ -76,23 +78,23 @@ const JsonYmlParser: React.FC = () => {
                     className="inline-flex cursor-pointer items-center gap-1 py-3 pl-3.5 pr-3 text-sm font-medium text-gray-700 dark:border-gray-800 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
                 >
                     <IoSwapHorizontal />
-                    <div>{toJson ? "YML" : "JSON"}</div>
+                    <div>{toJson ? "YAML" : "JSON"}</div>
                 </button>
             </div>
             <div className="flex gap-4">
                 <div className="flex-1">
-                    <Label>{toJson ? "YML":"JSON"}</Label>
+                    <Label>{toJson ? "YAML" : "JSON"}</Label>
                     <TextArea
                         value={original}
                         className="h-[70vh] w-full"
                         error={error}
                         onChange={toJson ? handleOriginalChangeToJson: handleOriginalChangeToYml}
-                        placeholder={toJson ? "Input text to parse YML..." : "Input text to parse JSON..."}
+                        placeholder={toJson ? t("parser.inputYaml") : t("parser.inputJson")}
                     />
                 </div>
 
                 <div className="flex-1">
-                    <Label>{!toJson ? "YML":"JSON"}</Label>
+                    <Label>{!toJson ? "YAML" : "JSON"}</Label>
                     <TextArea value={parsed} className="h-[70vh] w-full" error={error}/>
                 </div>
             </div>

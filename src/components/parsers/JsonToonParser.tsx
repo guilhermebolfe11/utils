@@ -5,13 +5,15 @@ import TextArea from "@/components/common/TextArea";
 import Label from "@/components/common/Label";
 import { encode, decode } from "@toon-format/toon";
 import {IoCopyOutline, IoSwapHorizontal} from "react-icons/io5";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 
 const JsonToonParser: React.FC = () => {
+    const t = useTranslate();
     const [original, setOriginal] = useState("");
     const [parsed, setParsed] = useState("");
     const [error, setError] = useState(false);
-    const [copyText, setCopyText] = useState("Copy");
+    const [copyText, setCopyText] = useState(t("common.copy"));
     const [toJson, setToJson] = useState(true);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -47,8 +49,8 @@ const JsonToonParser: React.FC = () => {
 
     const copyValue = () => {
         navigator.clipboard.writeText(parsed).then(() => {
-            setCopyText("Copied!");
-            timerRef.current = setTimeout(() => setCopyText("Copy"), 2000);
+            setCopyText(t("common.copied"));
+            timerRef.current = setTimeout(() => setCopyText(t("common.copy")), 2000);
         }).catch(() => { /* clipboard access denied */ });
     };
 
@@ -80,18 +82,18 @@ const JsonToonParser: React.FC = () => {
             </div>
             <div className="flex gap-4">
                 <div className="flex-1">
-                    <Label>{toJson ? "TOON":"JSON"}</Label>
+                    <Label>{toJson ? "TOON" : "JSON"}</Label>
                     <TextArea
                         value={original}
                         className="h-[70vh] w-full"
                         error={error}
                         onChange={toJson ? handleOriginalChangeToJson: handleOriginalChangeToToon}
-                        placeholder={toJson ? "Input text to parse TOON..." : "Input text to parse JSON..."}
+                        placeholder={toJson ? t("parser.inputToon") : t("parser.inputJson")}
                     />
                 </div>
 
                 <div className="flex-1">
-                    <Label>{!toJson ? "TOON":"JSON"}</Label>
+                    <Label>{!toJson ? "TOON" : "JSON"}</Label>
                     <TextArea value={parsed} className="h-[70vh] w-full" error={error}/>
                 </div>
             </div>

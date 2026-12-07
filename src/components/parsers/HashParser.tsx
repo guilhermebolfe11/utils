@@ -4,20 +4,22 @@ import React, {useState, useRef, useEffect} from "react";
 import TextArea from "@/components/common/TextArea";
 import Label from "@/components/common/Label";
 import {IoCopyOutline} from "react-icons/io5";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 
 
 const HashParser: React.FC = () => {
+    const t = useTranslate();
     const [input, setInput] = useState("");
     const [sha1Hash, setSha1Hash] = useState("");
     const [sha256Hash, setSha256Hash] = useState("");
     const [sha384Hash, setSha384Hash] = useState("");
     const [sha512Hash, setSha512Hash] = useState("");
     const [copyText, setCopyText] = useState<Record<string, string>>({
-        sha1: "Copy",
-        sha256: "Copy",
-        sha384: "Copy",
-        sha512: "Copy",
+        sha1: t("common.copy"),
+        sha256: t("common.copy"),
+        sha384: t("common.copy"),
+        sha512: t("common.copy"),
     });
     const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -67,9 +69,9 @@ const HashParser: React.FC = () => {
 
     const copyValue = (hashType: string, value: string) => {
         navigator.clipboard.writeText(value).then(() => {
-            setCopyText(prev => ({ ...prev, [hashType]: "Copied!" }));
+            setCopyText(prev => ({ ...prev, [hashType]: t("common.copied") }));
             const timer = setTimeout(() => {
-                setCopyText(prev => ({ ...prev, [hashType]: "Copy" }));
+                setCopyText(prev => ({ ...prev, [hashType]: t("common.copy") }));
             }, 2000);
             timersRef.current.push(timer);
         }).catch(() => { /* clipboard access denied */ });
@@ -89,7 +91,7 @@ const HashParser: React.FC = () => {
                 </button>
             </div>
             <div className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-2.5 text-sm font-mono break-all">
-                 <span className="text-gray-400">{value|| "Hash will appear here..."}</span>
+                 <span className="text-gray-400">{value || t("hash.emptyResult")}</span>
             </div>
         </div>
     );
@@ -97,17 +99,17 @@ const HashParser: React.FC = () => {
     return (
         <React.Fragment>
             <div className="mb-6">
-                <Label>Input Text</Label>
+                <Label>{t("hash.inputText")}</Label>
                 <TextArea
                     value={input}
                     className="h-[30vh] w-full"
                     onChange={handleInputChange}
-                    placeholder="Enter text to hash..."
+                    placeholder={t("hash.enterText")}
                 />
             </div>
 
             <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-400 mb-4">Hash Results</h3>
+                <h3 className="text-lg font-semibold text-gray-400 mb-4">{t("hash.results")}</h3>
 
                 <HashOutput label="SHA-1 (160-bit)" value={sha1Hash} hashType="sha1" />
                 <HashOutput label="SHA-256 (256-bit)" value={sha256Hash} hashType="sha256" />
@@ -117,8 +119,7 @@ const HashParser: React.FC = () => {
 
             <div className="mt-6 p-4 bg-warning-50 dark:bg-warning-900/10 border border-warning-200 dark:border-warning-800 rounded-lg">
                 <p className="text-sm text-warning-700 dark:text-warning-400">
-                    <strong>Note:</strong> MD5 and SHA-1 are considered cryptographically broken and should not be used for security purposes.
-                    Use SHA-256 or higher for secure applications.
+                    <strong>{t("hash.note")}</strong> {t("hash.warning")}
                 </p>
             </div>
         </React.Fragment>

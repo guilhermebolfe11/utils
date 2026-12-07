@@ -4,13 +4,15 @@ import React, {useState, useRef, useEffect} from "react";
 import TextArea from "@/components/common/TextArea";
 import Label from "@/components/common/Label";
 import {IoCopyOutline, IoSwapHorizontal} from "react-icons/io5";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 
 const Base64Parser: React.FC = () => {
+    const t = useTranslate();
     const [original, setOriginal] = useState("");
     const [parsed, setParsed] = useState("");
     const [error, setError] = useState(false);
-    const [copyText, setCopyText] = useState("Copy");
+    const [copyText, setCopyText] = useState(t("common.copy"));
     const [toBase64, setToBase64] = useState(true);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -46,8 +48,8 @@ const Base64Parser: React.FC = () => {
 
     const copyValue = () => {
         navigator.clipboard.writeText(parsed).then(() => {
-            setCopyText("Copied!");
-            timerRef.current = setTimeout(() => setCopyText("Copy"), 2000);
+            setCopyText(t("common.copied"));
+            timerRef.current = setTimeout(() => setCopyText(t("common.copy")), 2000);
         }).catch(() => { /* clipboard access denied */ });
     };
 
@@ -75,23 +77,23 @@ const Base64Parser: React.FC = () => {
                 className="inline-flex cursor-pointer items-center gap-1 py-3 pl-3.5 pr-3 text-sm font-medium text-gray-700 dark:border-gray-800 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
             >
                 <IoSwapHorizontal />
-                <div>{toBase64 ? "Decode" : "Encode"}</div>
+                <div>{toBase64 ? t("parser.decode") : t("parser.encode")}</div>
             </button>
         </div>
         <div className="flex gap-4">
             <div className="flex-1">
-                <Label>{toBase64 ? "Text":"Base64"}</Label>
+                <Label>{toBase64 ? t("parser.text") : t("parser.base64")}</Label>
                 <TextArea
                     value={original}
                     className="h-[70vh] w-full"
                     error={error}
                     onChange={toBase64 ? handleOriginalChangeToBase64 : handleOriginalChangeFromBase64}
-                    placeholder={toBase64 ? "Input text to encode in Base64..." : "Paste the text to decode..."}
+                    placeholder={toBase64 ? t("parser.inputBase64") : t("parser.decodeBase64")}
                 />
             </div>
 
             <div className="flex-1">
-                <Label>{!toBase64 ? "Text":"Base64"}</Label>
+                <Label>{!toBase64 ? t("parser.text") : t("parser.base64")}</Label>
                 <TextArea
                     value={parsed}
                     className="h-[70vh] w-full"

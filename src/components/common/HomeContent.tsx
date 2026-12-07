@@ -1,92 +1,36 @@
 "use client";
 
 import React from "react";
-import { MdFormatAlignCenter } from "react-icons/md";
-import { GiPerspectiveDiceSixFacesRandom } from "react-icons/gi";
-import { BiTransfer } from "react-icons/bi";
-import { VscDiff } from "react-icons/vsc";
-import { IoTimeOutline, IoStarOutline, IoRocketOutline, IoShieldCheckmarkOutline, IoCodeSlashOutline } from "react-icons/io5";
+import { IoStarOutline, IoRocketOutline, IoShieldCheckmarkOutline, IoCodeSlashOutline } from "react-icons/io5";
 import Link from "next/link";
 import { useFavorites } from "@/hooks/useFavorites";
 import QuickAccessCard from "./QuickAccessCard";
 import FeatureCard from "./FeatureCard";
 import CategoryCard from "./CategoryCard";
 import PrivacyBanner from "@/components/common/PrivacyBanner";
+import { allTools, localizeTool, toolCategories } from "@/data/toolCatalog";
+import { useLocale, useTranslate } from "@/i18n/LocaleProvider";
+import { categoryDescription, categoryLabel } from "@/i18n/messages";
+import { localizedPath } from "@/i18n/routing";
 
 export default function HomeContent() {
     const { favorites, isLoaded } = useFavorites();
-
-    const categories = [
-        {
-            title: "Formatters",
-            description: "Format and validate your data",
-            icon: <MdFormatAlignCenter className="text-4xl" />,
-            color: "blue",
-            tools: [
-                { name: "JSON Formatter", path: "/formatter/json" },
-            ],
-            count: 1
-        },
-        {
-            title: "Generators",
-            description: "Generate fake data quickly",
-            icon: <GiPerspectiveDiceSixFacesRandom className="text-4xl" />,
-            color: "purple",
-            tools: [
-                { name: "UUID", path: "/generator/uuid" },
-                { name: "DateTime", path: "/generator/date-time" },
-                { name: "Lorem Ipsum", path: "/generator/lorem" },
-                { name: "Person", path: "/generator/person" },
-                { name: "Company", path: "/generator/company" },
-                { name: "Address", path: "/generator/address" },
-                { name: "Internet", path: "/generator/internet" },
-            ],
-            count: 7
-        },
-        {
-            title: "Parsers",
-            description: "Convert between formats",
-            icon: <BiTransfer className="text-4xl" />,
-            color: "green",
-            tools: [
-                { name: "JSON to YML", path: "/parser/json-to-yml" },
-                { name: "JSON to TOON", path: "/parser/json-to-toon" },
-                { name: "Base64", path: "/parser/base64"},
-                { name: "URL Encode/Decode", path: "/parser/url"},
-                { name: "Hash (MD5/SHA)", path: "/parser/hash"},
-            ],
-            count: 5
-        },
-        {
-            title: "Tools",
-            description: "Useful utilities",
-            icon: <VscDiff className="text-4xl" />,
-            color: "orange",
-            tools: [
-                { name: "Diff Viewer", path: "/tools/diff" },
-            ],
-            count: 1
-        },
-    ];
+    const locale = useLocale();
+    const t = useTranslate();
+    const popularTools = allTools.filter((tool) => tool.popular);
+    const favoriteTools = allTools.filter((tool) => favorites.includes(tool.path)).slice(0, 8);
 
     const features = [
         {
             icon: <IoShieldCheckmarkOutline className="text-3xl" />,
-            title: "100% Private",
-            description: "All data is processed locally in your browser. Nothing is sent to external servers."
+            title: t("home.privateTitle"),
+            description: t("home.privateDescription")
         },
         {
             icon: <IoRocketOutline className="text-3xl" />,
-            title: "Lightning Fast",
-            description: "No internet connection or server processing required. Instant results."
+            title: t("home.fastTitle"),
+            description: t("home.fastDescription")
         }
-    ];
-
-    const popularTools = [
-        { name: "JSON Formatter", path: "/formatter/json", icon: <MdFormatAlignCenter />, description: "Format and validate JSON" },
-        { name: "UUID Generator", path: "/generator/uuid", icon: <GiPerspectiveDiceSixFacesRandom />, description: "Generate unique IDs" },
-        { name: "Lorem Generator", path: "/generator/lorem", icon: <GiPerspectiveDiceSixFacesRandom />, description: "Generate placeholder text" },
-        { name: "Diff Viewer", path: "/tools/diff", icon: <VscDiff />, description: "Compare text differences" },
     ];
 
     return (
@@ -101,43 +45,37 @@ export default function HomeContent() {
                     <div className="max-w-4xl mx-auto text-center">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 mb-6">
                             <IoCodeSlashOutline className="text-primary-600 dark:text-primary-400" />
-                            <span>Essential Tools for Software Engineers</span>
+                            <span>{t("home.eyebrow")}</span>
                         </div>
 
                         <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-                            Software Engineers Utilities
+                            {t("home.title")}
                             <span className="block text-transparent bg-clip-text bg-linear-to-r from-primary-600 to-purple-600 dark:from-primary-400 dark:to-purple-400 mt-2">
-                                Made Simple
+                                {t("home.titleAccent")}
                             </span>
                         </h1>
 
                         <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
-                            Format, generate, convert, and validate your data quickly and securely.
-                            Everything processed locally in your browser.
+                            {t("home.description")}
                         </p>
 
                         <div className="flex flex-wrap gap-4 justify-center">
                             <Link
-                                href="/formatter/json"
+                                href={localizedPath(locale, "/formatter/json")}
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium shadow-lg hover:shadow-xl"
                             >
-                                Get Started
+                                {t("home.getStarted")}
                                 <IoRocketOutline className="text-xl" />
                             </Link>
                             <button
                                 onClick={() => {
-                                    const event = new KeyboardEvent('keydown', {
-                                        key: 'k',
-                                        ctrlKey: true,
-                                        bubbles: true
-                                    });
-                                    document.dispatchEvent(event);
+                                    window.dispatchEvent(new Event("open-tool-search"));
                                 }}
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium"
                             >
-                                Search Tools
+                                {t("home.searchTools")}
                                 <kbd className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded">
-                                    Ctrl+K
+                                    Ctrl/⌘ + K
                                 </kbd>
                             </button>
                         </div>
@@ -146,26 +84,25 @@ export default function HomeContent() {
             </div>
 
             {/* Favorites Section */}
-            {isLoaded && favorites.length > 0 && (
+            {isLoaded && favoriteTools.length > 0 && (
                 <div className="col-span-12">
                     <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
                         <div className="flex items-center gap-2 mb-6">
                             <IoStarOutline className="text-2xl text-warning-500" />
                             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-                                Your Favorites
+                                {t("home.favorites")}
                             </h2>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {favorites.slice(0, 8).map((path) => {
-                                const tool = popularTools.find(t => t.path === path) ||
-                                    { name: path.split('/').pop() || '', path, icon: <MdFormatAlignCenter />, description: "" };
+                            {favoriteTools.map((tool) => {
+                                const Icon = tool.icon;
                                 return (
                                     <QuickAccessCard
-                                        key={path}
-                                        name={tool.name}
-                                        path={tool.path}
-                                        icon={tool.icon}
-                                        description={tool.description}
+                                        key={tool.path}
+                                        name={localizeTool(locale, tool).name}
+                                        path={localizedPath(locale, tool.path)}
+                                        icon={<Icon />}
+                                        description={localizeTool(locale, tool).description}
                                     />
                                 );
                             })}
@@ -179,25 +116,28 @@ export default function HomeContent() {
                 <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-                            Popular Tools
+                            {t("home.popular")}
                         </h2>
                         <Link
-                            href="/formatter/json"
+                            href={localizedPath(locale, "/formatter/json")}
                             className="text-sm text-gray-500 dark:text-gray-400 hover:underline"
                         >
-                            View all →
+                            {t("home.viewAll")} →
                         </Link>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {popularTools.map((tool) => (
-                            <QuickAccessCard
-                                key={tool.path}
-                                name={tool.name}
-                                path={tool.path}
-                                icon={tool.icon}
-                                description={tool.description}
-                            />
-                        ))}
+                        {popularTools.map((tool) => {
+                            const Icon = tool.icon;
+                            return (
+                                <QuickAccessCard
+                                    key={tool.path}
+                                    name={localizeTool(locale, tool).name}
+                                    path={localizedPath(locale, tool.path)}
+                                    icon={<Icon />}
+                                    description={localizeTool(locale, tool).description}
+                                />
+                            );
+                        })}
                     </div>
                 </div>
             </div>
@@ -205,12 +145,26 @@ export default function HomeContent() {
             {/* Categories */}
             <div className="col-span-12">
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                    Browse by Category
+                    {t("home.categories")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {categories.map((category) => (
-                        <CategoryCard key={category.title} {...category} />
-                    ))}
+                    {toolCategories.map((category) => {
+                        const Icon = category.icon;
+                        return (
+                            <CategoryCard
+                                key={category.id}
+                                title={categoryLabel(locale, category.id)}
+                                description={categoryDescription(locale, category.id)}
+                                icon={<Icon className="text-4xl" />}
+                                color={category.color}
+                                tools={category.tools.map((tool) => ({
+                                    ...localizeTool(locale, tool),
+                                    path: localizedPath(locale, tool.path),
+                                }))}
+                                count={category.tools.length}
+                            />
+                        );
+                    })}
                 </div>
             </div>
 
@@ -218,9 +172,9 @@ export default function HomeContent() {
             <div className="col-span-12">
                 <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-8">
                     <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-8 text-center">
-                        Why Choose Utils?
+                        {t("home.why")}
                     </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {features.map((feature) => (
                             <FeatureCard key={feature.title} {...feature} />
                         ))}
@@ -234,10 +188,10 @@ export default function HomeContent() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
                         <div>
                             <div className="text-5xl font-bold text-gray-500 dark:text-gray-400 mb-2">
-                                14+
+                                {allTools.length}
                             </div>
                             <div className="text-gray-600 dark:text-gray-400 font-medium">
-                                Tools Available
+                                {t("home.toolCount")}
                             </div>
                         </div>
                         <div>
@@ -245,15 +199,15 @@ export default function HomeContent() {
                                 100%
                             </div>
                             <div className="text-gray-600 dark:text-gray-400 font-medium">
-                                Local Processing
+                                {t("home.localProcessing")}
                             </div>
                         </div>
                         <div>
                             <div className="text-5xl font-bold text-gray-500 dark:text-gray-400 mb-2">
-                                0ms
+                                0
                             </div>
                             <div className="text-gray-600 dark:text-gray-400 font-medium">
-                                Server Latency
+                                {t("home.accountsRequired")}
                             </div>
                         </div>
                     </div>

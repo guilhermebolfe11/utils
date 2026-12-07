@@ -1,8 +1,8 @@
 import {IoStar} from "react-icons/io5";
-import {Tool} from "@/components/common/GlobalSearch";
+import type { ToolDefinition } from "@/data/toolCatalog";
 
 interface ToolButtonProps {
-    tool: Tool;
+    tool: ToolDefinition;
     index: number;
     isSelected: boolean;
     isFavorite: boolean;
@@ -10,6 +10,8 @@ interface ToolButtonProps {
 }
 
 export default function ToolButton({ tool, index, isSelected, isFavorite, onSelect }: ToolButtonProps) {
+    const Icon = tool.icon;
+
     return (
         <button
             onClick={() => onSelect(tool.path)}
@@ -20,7 +22,7 @@ export default function ToolButton({ tool, index, isSelected, isFavorite, onSele
             }`}
         >
             <div className="flex h-10 w-10 flex-shrink-0 items-center text-gray-500 dark:text-gray-400 justify-center rounded-lg bg-gray-100 text-xl dark:bg-gray-800">
-                {tool.icon}
+                <Icon />
             </div>
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">

@@ -6,6 +6,7 @@ import { IoCopyOutline } from "react-icons/io5";
 import { MdOutlineRestartAlt } from "react-icons/md";
 import Label from "@/components/common/Label";
 import TextArea from "@/components/common/TextArea";
+import { useTranslate } from "@/i18n/LocaleProvider";
 
 interface CopyTextProps {
     value: string;
@@ -14,8 +15,9 @@ interface CopyTextProps {
 }
 
 const CopyText: React.FC<CopyTextProps> = ({value,generateValue,label}) => {
-    const [copyText, setCopyText] = useState("Copy");
-    const [generateText, setGenerateText] = useState("New");
+    const t = useTranslate();
+    const [copyText, setCopyText] = useState(t("common.copy"));
+    const [generateText, setGenerateText] = useState(t("common.new"));
     const copyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
     const generateTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -28,16 +30,16 @@ const CopyText: React.FC<CopyTextProps> = ({value,generateValue,label}) => {
 
     const copyValue = () => {
         navigator.clipboard.writeText(value).then(() => {
-            setCopyText("Copied!");
-            copyTimerRef.current = setTimeout(() => setCopyText("Copy"), 2000);
+            setCopyText(t("common.copied"));
+            copyTimerRef.current = setTimeout(() => setCopyText(t("common.copy")), 2000);
         }).catch(() => { /* clipboard access denied */ });
     };
 
     const generate = () => {
         if(generateValue === undefined) return;
         generateValue();
-        setGenerateText("Generated!");
-        generateTimerRef.current = setTimeout(() => setGenerateText("New"), 2000);
+        setGenerateText(t("common.generated"));
+        generateTimerRef.current = setTimeout(() => setGenerateText(t("common.new")), 2000);
     }
 
     return (
